@@ -25,6 +25,10 @@ This module provides the following :ref:`imported targets <Imported targets>`:
 
 At least one of these targets is defined if libuv has been found.
 
+Code using these targets is compiled with ``-fno-strict-aliasing`` (except
+with MSVC), as libuv itself is.  This also applies to the targets provided
+by libuv's own CMake package.
+
 Result Variables
 ^^^^^^^^^^^^^^^^
 
@@ -75,10 +79,25 @@ They may be set by end users to point at libuv components.
 #]=======================================================================]
 
 #-----------------------------------------------------------------------------
+# libuv recommends to turn on the -fno-strict-aliasing compiler flag in
+# projects that use libuv. The use of ad hoc "inheritance" in the libuv
+# API may not be safe in the presence of compiler optimizations that
+# depend on strict aliasing.
+
+function(_libuv_add_compile_options)
+  foreach(_target libuv::uv libuv::uv_a)
+    if(TARGET ${_target} AND NOT MSVC)
+      target_compile_options(${_target} INTERFACE -fno-strict-aliasing)
+    endif()
+  endforeach()
+endfunction()
+
+#-----------------------------------------------------------------------------
 # Prefer libuv's own CMake package when it is installed.
 
 find_package(libuv CONFIG QUIET HINTS ${libuv_ROOT} ${LIBUV_DIR})
 if(libuv_FOUND)
+  _libuv_add_compile_options()
   return()
 endif()
 
@@ -249,5 +268,7 @@ if(libuv_FOUND)
         INTERFACE_LINK_LIBRARIES "${_libuv_static_DEPS}")
     endif()
   endif()
+
+  _libuv_add_compile_options()
 endif()
 unset(_libuv_static_DEPS)
