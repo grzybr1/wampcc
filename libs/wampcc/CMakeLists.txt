@@ -42,7 +42,7 @@ if(BUILD_STATIC_LIBS)
 
   	target_link_libraries(wampcc_static
       PRIVATE
-	    LibUV::LibUV
+	    ${WAMPCC_LIBUV_STATIC}
 	    OpenSSL::SSL
         Threads::Threads
 	  PUBLIC
@@ -77,7 +77,7 @@ if(BUILD_SHARED_LIBS)
 
 	target_link_libraries(wampcc_shared
       PRIVATE
-	    LibUV::LibUV
+	    ${WAMPCC_LIBUV_SHARED}
 	    OpenSSL::SSL
         Threads::Threads
 	  PUBLIC

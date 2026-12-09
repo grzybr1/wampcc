@@ -40,7 +40,7 @@ if (MSVC)
   option (USE_STATIC_RUNTIME "Build using statuc runtime" OFF)
 endif()
 
-set(LibUV_DIR   "" CACHE STRING "libuv installation directory")
+set(LIBUV_DIR   "" CACHE STRING "libuv installation directory")
 set(JANSSON_DIR "" CACHE STRING "Jansson installation directory")
 
 include(GNUInstallDirs)
@@ -82,8 +82,21 @@ find_package(OpenSSL REQUIRED)
 ##
 ## Try to find libuv
 ##
-find_package(LibUV REQUIRED)
+find_package(libuv REQUIRED)
 set(HAVE_LIBUV ON)
+
+# Link the static libraries against static libuv and the shared libraries
+# against shared libuv, falling back to whichever one is installed.
+if(TARGET libuv::uv_a)
+  set(WAMPCC_LIBUV_STATIC libuv::uv_a)
+else()
+  set(WAMPCC_LIBUV_STATIC libuv::uv)
+endif()
+if(TARGET libuv::uv)
+  set(WAMPCC_LIBUV_SHARED libuv::uv)
+else()
+  set(WAMPCC_LIBUV_SHARED libuv::uv_a)
+endif()
 
 ##
 ## Try to find jansson
@@ -99,8 +112,8 @@ find_package(Threads REQUIRED)
 
 message(STATUS "OpenSSL_INCLUDE_DIR:      " ${OPENSSL_INCLUDE_DIR})
 message(STATUS "OpenSSL_LIBRARIES:        " ${OPENSSL_LIBRARIES})
-message(STATUS "LibUV_INCLUDE_DIRS:       " ${LibUV_INCLUDE_DIRS})
-message(STATUS "LibUV_LIBRARIES:          " ${LibUV_LIBRARIES})
+message(STATUS "libuv_INCLUDE_DIRS:       " ${libuv_INCLUDE_DIRS})
+message(STATUS "libuv_LIBRARIES:          " ${libuv_LIBRARIES})
 message(STATUS "JANSSON_INCLUDE_DIR:      " ${JANSSON_INCLUDE_DIR})
 message(STATUS "JANSSON_LIBRARY:          " ${JANSSON_LIBRARY})
 message(STATUS "JANSSON_VERSION:          " ${JANSSON_VERSION})
