@@ -269,6 +269,13 @@ if(libuv_FOUND)
     endif()
   endif()
 
+  # Define libuv::libuv in the same manner as as upstream
+  if(BUILD_SHARED_LIBS)
+    add_library(libuv::libuv ALIAS libuv::uv)
+  else()
+    add_library(libuv::libuv ALIAS libuv::uv_a)
+  endif()
+
   _libuv_add_compile_options()
 endif()
 unset(_libuv_static_DEPS)
