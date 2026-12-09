@@ -296,7 +296,7 @@ endforeach()
 # Link the static libraries against static libuv and the shared libraries
 # against shared libuv.
 
-if (libuv_FOUND)
+if (libuv_FOUND AND NOT TARGET libuv::libuv)
   if (USE_STATIC_LIBS)
     if (TARGET libuv::uv_a)
       add_library(libuv::libuv ALIAS libuv::uv_a)
